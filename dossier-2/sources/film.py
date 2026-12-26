@@ -1,4 +1,4 @@
-import cv2,numpy as np,json,sys,math,subprocess,os
+import cv2,bisect,numpy as np,json,sys,math,subprocess,os
 from PIL import Image,ImageDraw,ImageFont
 from functools import lru_cache
 from plan import *
@@ -15,12 +15,13 @@ def paste(base,n,b,fe=16):
 @lru_cache(None)
 def pair(i):
     a=rd(f's{i}a'); return a,paste(a,f's{i}b',B[f's{i}'])
-DB=(.5,.86,.17,.665); N=44
+DB=(.5,.86,.17,.665); N=70
 @lru_cache(4)
 def door(k): return paste(rd('s4a'),'eyes' if k=='e' else 'd%02d'%k,DB)
 s4a=lru_cache(None)(lambda:rd('s4a'))
+ANG=[46*(i/44)**.75 for i in range(45)]+[46+i for i in range(1,27)]
 def doorat(u):
-    x=max(0,min(1,u))*N; k=min(N-1,int(x)); f=x-k; a=door(k)
+    g=72*max(0,min(1,u))**.8; k=min(N-1,max(0,bisect.bisect_right(ANG,g)-1)); f=(g-ANG[k])/(ANG[k+1]-ANG[k]); a=door(k)
     return a if f<.02 else cv2.addWeighted(a,1-f,door(k+1),f,0)
 ez=lambda u:(lambda v:v*v*(3-2*v))(max(0,min(1,u)))
 def view(img,cx,cy,z):   # cx,cy fractions ; z zoom
@@ -47,12 +48,13 @@ pop=lambda t:1 if t>.22 else (.7+.42*math.sin(min(1,t/.16)*math.pi/2) if t<.16 e
 def bar(fr,u,col,y=318):
     x0,x1=240,840; cv2.line(fr,(x0,y),(x1,y),INK,26,cv2.LINE_AA); 
     if u>.01: cv2.line(fr,(x0,y),(int(x0+(x1-x0)*u),y),col,14,cv2.LINE_AA)
-AV=[[(.05,.7),(1.4,1.95)],[(.05,1.48),(2.3,2.85)],[(1.5,2.2),(2.9,3.45)],[(1.0,1.6),(2.2,2.8)]]
-DIF=['FACILE','MOYEN','DIFFICILE','EXTRÊME']; DC=[GRN,YEL,(255,140,60),RED]
+AV=[[(.05,.7),(1.75,2.25)],[(.05,1.48),(2.3,2.85)],[(1.5,2.2),(2.9,3.45)],[(1.0,1.6),(2.2,2.8)]]
+HO=[(-60,-40,330),(50,30,300),(-60,-60,370),(0,0,520)]
+DIF=['TRÈS FACILE','FACILE','MOYEN','DIFFICILE']; DC=[GRN,YEL,(255,140,60),RED]
 TG=[None]*4
 def targets():
     for i in range(3): x0,x1,y0,y1=B[f's{i+1}']; TG[i]=((x0+x1)/2,1-(y0+y1)/2,(x1-x0)*1296/2,(y1-y0)*2304/2)
-    TG[2]=(.572,.543,92,82); TG[1]=(TG[1][0],TG[1][1],46,86); TG[3]=(.665,.575,205,475)
+    TG[1]=(*TG[1][:2],70,100); TG[2]=(*TG[2][:2],150,125); TG[3]=(.665,.575,205,475)
 targets()
 def eyelid(fr,c):   # c 0..1 fermeture
     if c<=0: return fr
@@ -74,13 +76,18 @@ def frame(t):
             A,Z=pair(i+1); before=t<bl+.15 or(rv and any(p<=r<q for p,q in AV[i])); im=A if before else Z; z0=1+.03*min(1,(t-a)/(an-a))
         else:
             before=rv and any(p<=r<q for p,q in AV[i]); im=door(0) if before else doorat((t-DOOR[0])/(DOOR[1]-DOOR[0])); z0=1
-        zz=[1.75,2.1,1.9,1.3][i]; e=ez(r/.55) if rv else 0
+        zz=[1.6,1.9,1.5,1.3][i]; e=ez(r/.55) if rv else 0
         cx,cy=.5+(T[0]-.5)*e,.5+(T[1]+.02-.5)*e; fr,(s,x,y)=view(im,cx,cy,z0+(zz-z0)*e)
         if rv:
             c=(int((T[0]*1296-x)*s),int((T[1]*2304-y)*s)); ax=(int((T[2]*1.12+14)*s),int((T[3]*1.1+14)*s)); g=ez((r-.3)/.4)
             if g>0:
                 m=np.zeros((H//4,W//4),np.uint8); cv2.ellipse(m,(c[0]//4,c[1]//4),(ax[0]//4,ax[1]//4),0,0,360,255,-1); m=cv2.resize(cv2.blur(m,(5,5)),(W,H))[...,None]/255.
                 fr=(fr*(1-.42*g*(1-m))).astype(np.uint8); cv2.ellipse(fr,c,ax[::-1],-90,0,360*g,INK,20,cv2.LINE_AA); cv2.ellipse(fr,c,ax[::-1],-90,0,360*g,YEL,11,cv2.LINE_AA)
+        h=an-HINT[i]
+        if not rv and t>h:
+            g=ez((t-h)/.5); q=(int((T[0]*1296-x)*s)+HO[i][0],int((T[1]*2304-y)*s)+HO[i][1]); R=HO[i][2]
+            m=np.zeros((H//4,W//4),np.uint8); cv2.circle(m,(q[0]//4,q[1]//4),R//4,255,-1); m=cv2.resize(cv2.blur(m,(25,25)),(W,H))[...,None]/255.
+            fr=(fr*(1-.6*g*(1-m))).astype(np.uint8)
         if a>LV[0][0] and t-a<.2 or t-a<.2: fr=cv2.addWeighted(fr,(t-a)/.2,np.full_like(fr,255),1-(t-a)/.2,0)
         if bl: d=t-bl; fr=eyelid(fr,1 if .12<=d<.2 else d/.12 if 0<=d<.12 else 1-(d-.2)/.2 if .2<=d<.4 else 0)
         p1=pill(f'NIVEAU {i+1}/4',42,INK,(255,255,255),30,15); p2=pill(DIF[i],42,DC[i],INK,26,15); w=p1.shape[1]+p2.shape[1]+12
@@ -89,6 +96,7 @@ def frame(t):
         elif bl and t<bl+.2: lab,col='MÉMORISE',(255,255,255); 
         elif i==3: lab,col='OBSERVE BIEN',(255,255,255)
         else: lab,col='CHERCHE !',YEL
+        if not rv and t>h: lab,col='INDICE : REGARDE ICI',YEL
         put(fr,text(lab,62,col,10),540,257)
         if not rv:
             if bl: u=1-(t-a)/(bl-a) if t<bl+.2 else 1-(t-bl-.2)/(an-bl-.2); bar(fr,u,(255,255,255) if t<bl+.2 else YEL if u>.35 else RED)

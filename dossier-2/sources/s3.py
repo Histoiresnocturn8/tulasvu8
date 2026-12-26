@@ -36,15 +36,13 @@ def build():
     for sz in(-1,1): box((mx,-.036,mz+sz*mh/2),(mw+.062,.07,.062),brass,.012)
     # objets : plante (cible) au milieu droite, bougies, vase, livres, montre
     tz=.845; y0=-.37
-    P=plant((X+.05,y0,tz),mat('#5f9a45',.5),mat('#f2efe8',.35,coat=.3),17,.36,.07,4,.05,.14,name='plant')
+    P=plant((X+.12,-.42,tz),mat('#5f9a45',.5),mat('#f2efe8',.35,coat=.3),19,.52,.085,4,.075,.17,name='plant')
     vm=mat('#3d6fb0',.18,coat=.6); vx=X-.58; lathe([(0,0),(.05,0),(.085,.07),(.08,.15),(.04,.22),(.05,.26),(.041,.26),(0,.1)],(vx,y0+.04,tz),vm)
     rnd=random.Random(2)
     for i in range(6):
         a=i*1.05; e=(vx+.13*math.cos(a),y0+.04+.07*math.sin(a),tz+.44+.07*rnd.random()); tube([(vx,y0+.04,tz+.2),(vx+.02*math.cos(a),y0+.04,tz+.33),e],.004,mat('#5f9a45',.6)); c=mat(['#e9c46a','#e76f51','#f6f1e7'][i%3],.6)
         ball(e,.03,mat('#7a4a1f',.8),(1,1,.7))
         for k in range(8): b=k*math.pi/4; ball((e[0]+.045*math.cos(b),e[1],e[2]+.045*math.sin(b)),.022,c,(1,.4,1))
-    for i,h in enumerate((.2,.13)):
-        cx=X+.4+i*.12; cyl((cx,y0,tz+.01),.045,.018,brass); cyl((cx,y0,tz+.02+h/2),.024,h,mat('#f3e3c3',.5)); ball((cx,y0,tz+.055+h),.011,mat('#ffb347',.5,emit=25),(1,1,2.2)); point((cx,y0-.01,tz+.07+h),.35)
     for i,(c,r) in enumerate((('#2a7f78',.1),('#d9614c',-.1))): box((X-.3,y0-.02,tz+.018+i*.034),(.24,.17,.032),mat(c,.5),.005,(0,0,r))
     ball((X-.3,y0-.02,tz+.085),.035,mat('#e9c46a',.3,coat=.4),(1.2,1,.9)) 
     # applique + tapis + pouf
@@ -57,5 +55,11 @@ def build():
     def side(y,z,w,h,c,c2,c3):
         box((-W/2+.015,y,z),(.03,w,h),brass,.004); box((-W/2+.032,y,z),(.004,w-.05,h-.05),white,0); box((-W/2+.036,y,z),(.004,w-.16,h-.16),mat(c,.7),0); ball((-W/2+.038,y+.08,z+.1),.1,mat(c2,.7),(.03,1,1)); box((-W/2+.04,y,z-h/2+.17),(.004,w-.16,.18),mat(c3,.7),0)
     side(-2.35,1.95,.75,.95,'#e9b872','#d9614c','#2a7f78'); side(-3.5,1.95,.75,.95,'#6fa8c0','#f6f1e7','#264653')
-    camera((X+2.05,-4.55,1.72),(X+.02,-.1,1.40),40)
+    camera((X+2.35,-4.35,1.72),(X+.02,-.1,1.40),40)
+    bpy.context.view_layer.update(); Q=[]
+    for o in P:
+        for c in o.bound_box:
+            v=o.matrix_world@Vector(c)
+            if v.z>1.0: Q.append(proj((v.x,-.07-v.y,v.z)))
+    P[0]['refl']=[min(q[0] for q in Q),max(q[0] for q in Q),min(q[1] for q in Q),max(q[1] for q in Q)]
     return P

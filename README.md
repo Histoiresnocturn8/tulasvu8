@@ -15,7 +15,7 @@ Python 3.13, ffmpeg, police Inter Display.
 ```
 cd dossier-2/sources
 pip install bpy numpy pillow opencv-python-headless
-mkdir r out && python go.py a        # rendu des images, environ 40 min sur 4 coeurs
-python son.py && python film.py v 0 2160 video.mp4
+mkdir r out && python go.py a        # rendu des images, environ 45 min sur 4 coeurs
+python son.py && python film.py v 0 2256 video.mp4
 ffmpeg -i video.mp4 -i mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart dossier-2.mp4
 ```

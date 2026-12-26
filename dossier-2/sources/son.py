@@ -43,9 +43,11 @@ for a,bl,an,en in LV:
         for q in np.arange(a+.5,bl,.5): add(S,q,tick(1300),.05)
         for q in np.arange(bl+.5,an-.05,.5): add(S,q,tick(1900 if an-q>2 else 2500),.1)
         for k,m in enumerate((76,81,88)): add(S,an+.02+k*.08,bell(n(m)),.13)
-AV=[[(.05,.7),(1.4,1.95)],[(.05,1.48),(2.3,2.85)],[(1.5,2.2),(2.9,3.45)],[(1.0,1.6),(2.2,2.8)]]
+AV=[[(.05,.7),(1.75,2.25)],[(.05,1.48),(2.3,2.85)],[(1.5,2.2),(2.9,3.45)],[(1.0,1.6),(2.2,2.8)]]
 for i_ in range(4):
     for p,q in AV[i_]: add(S,LV[i_][2]+p,tick(700),.1); add(S,LV[i_][2]+q,tick(900),.14)
+for i_ in range(4):
+    for k,m in enumerate((72,79)): add(S,LV[i_][2]-HINT[i_]+k*.1,bell(n(m)),.1)
 for k in range(1,4): add(S,k*LV[0][0]/4-.1,whoosh(.25),.14)
 add(S,0,thud(60),.5); add(S,LV[3][2],thud(40),.9); add(S,LV[3][2],whoosh(1.2),.12)
 for m in(69,72,76): add(S,LV[3][3],bell(n(m)),.08)

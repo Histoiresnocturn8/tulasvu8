@@ -12,15 +12,15 @@ def build():
     for z in zs: box((bx,-bd/2,z),(bw+.04,bd+.01,.035),wx,.004)
     for i in range(4):
         w=bw/4; x=bx-bw/2+w*(i+.5); box((x,-bd-.005,.53),(w-.03,.025,.82),wood('#9a6238','#754626',2.2,.35,'Z',key=2),.008); cyl((x+(.18 if i%2==0 else -.18),-bd-.03,.6),.013,.13,brass)
-    pal=['#c8503a','#e0a53a','#3f7f6e','#e9dcc3','#7a3b52','#5f7d4c','#b9764a','#d98f8a','#2f4a42','#8f6bb0']
+    pal=['#e9dcc3','#7a5a3c','#5f7d4c','#d8b98a','#7a3b42','#3f6a5c']
     rnd=random.Random(12); T=[]
     def books(x0,x1,z,force=None):
         x=x0;i=0;last=None
         while True:
-            w=rnd.uniform(.034,.062); h=rnd.uniform(.21,.305); d=rnd.uniform(.18,.23)
+            w=rnd.uniform(.05,.085); h=rnd.uniform(.21,.305); d=rnd.uniform(.18,.23)
             if x+w>x1: break
             c=rnd.choice([p for p in pal if p!=last]); last=c; tgt=force is not None and i==force
-            if tgt: c='#2f6fd6'; w=.056; h=.27; d=.22
+            if tgt: c='#1f6df0'; w=.14; h=.325; d=.25
             y=-bd+.03+d/2; o=box((x+w/2,y,z+.018+h/2),(w-.003,d,h),mat(c,.5),.006,name='book')
             if tgt: T.append(o)
             g=brass if c not in('#e9dcc3','#e0a53a') else mat('#7a3b52',.5)
@@ -31,7 +31,7 @@ def build():
     L0,L1,R0,R1=bx-bw/2+.03,bx-.05,bx+.01,bx+bw/2-.03
     books(L0,L1-.32,2.12); books(R0+.32,R1,2.12)
     books(L0,L1,1.74); books(R0,R1-.3,1.74)
-    books(L0+.36,L1,1.36); books(R0,R1,1.36,7)
+    books(L0+.36,L1,1.36); books(R0,R1,1.36,4)
     books(L0,L1-.36,.98); books(R0+.3,R1,.98)
     # bibelots
     gx,gz=L1-.15,2.14; cyl((gx,-.17,gz+.012),.07,.02,brass); cyl((gx,-.17,gz+.04),.012,.06,brass); ball((gx,-.17,gz+.17),.105,mat('#3b8fb5',.3,coat=.5)); ball((gx-.03,-.205,gz+.19),.075,mat('#7fae5a',.5),(.8,.95,.7)); ball((gx+.05,-.215,gz+.12),.05,mat('#7fae5a',.5),(.8,1,1))

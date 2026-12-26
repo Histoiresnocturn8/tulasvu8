@@ -26,6 +26,8 @@ def build():
     K.append(ball((kx,ky,kz+.165),.017,blk,name='kettle'))
     K.append(tube([(kx-.09,ky,kz+.09),(kx-.13,ky,kz+.12),(kx-.15,ky,kz+.16),(kx-.175,ky,kz+.17)],.016,red,name='kettle'))
     K.append(tube([(kx-.075,ky,kz+.12),(kx-.08,ky,kz+.25),(kx,ky,kz+.28),(kx+.08,ky,kz+.25),(kx+.075,ky,kz+.12)],.011,blk,name='kettle'))
+    piv=bpy.data.objects.new('piv',None); bpy.context.collection.objects.link(piv); piv.location=(kx,ky,kz); piv.scale=(1.55,)*3
+    for o in K: o.parent=piv; o.location=(o.location.x-kx,o.location.y-ky,o.location.z-kz)
     # casserole
     lathe([(0,0),(.1,0),(.105,.01),(.105,.11),(.098,.11),(.098,.02),(0,.02)],(.93,-.22,.95),steel); cyl((.93,-.22,1.065),.108,.014,steel); ball((.93,-.22,1.085),.016,blk)
     tube([(1.02,-.26,1.04),(1.1,-.34,1.05),(1.16,-.41,1.05)],.012,blk)

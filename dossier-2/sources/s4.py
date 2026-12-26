@@ -26,7 +26,7 @@ def build(ang=0,eyes=False):
     for p in parts: p.parent=hin
     hin.rotation_euler=(0,0,-math.radians(ang))
     if eyes:
-        for sx in(-1,1): ball((x0+.085+sx*.027,.4,1.5),.0105,mat('#fff3d0',.5,emit=5),(1,1,1))
+        for sx in(-1,1): ball((x0+.2+sx*.045,.45,1.5),.017,mat('#fff3d0',.5,emit=5),(1,1,1))
     # canape
     sx0=-.62; sy=-.55; sf=mat('#c98a2e',.85); sf2=mat('#d99a3c',.85)
     box((sx0,sy,.27),(1.35,.75,.24),sf,.05); box((sx0,sy+.27,.56),(1.35,.2,.55),sf,.07)
