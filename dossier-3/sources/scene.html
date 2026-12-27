@@ -83,7 +83,7 @@ if(night){
   S.add(new THREE.HemisphereLight(0x9db4e6,0x5a3a28,1.5));
   const pl=(c,i,x,y,z)=>{const l=new THREE.PointLight(c,i,0,2);l.position.set(x,y,z);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.003;l.shadow.radius=5;S.add(l)};
   pl(0xff9a3c,60,2.6,6.6,2.2);pl(0xffb86b,26,-1.5,4,4);
-  for(let i=0;i<16;i++){const b=ball(.1,0xffd98a,-3.75+i*.5,7.75-.22*Math.sin(Math.PI*(i%5)/5),-1.2);b.material.emissive.set(0xffb060);b.material.emissiveIntensity=1.1;b.castShadow=false}
+  for(let i=0;i<16;i++){const b=ball(.1,0xffd98a,-3.75+i*.5,8.95-.22*Math.sin(Math.PI*(i%5)/5),-1.2);b.material.emissive.set(0xffb060);b.material.emissiveIntensity=1.1;b.castShadow=false}
 }else{
   S.add(new THREE.HemisphereLight(0xffffff,0xb8a48c,1.55));
 }
