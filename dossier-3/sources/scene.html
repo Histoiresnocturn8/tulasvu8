@@ -1,0 +1,107 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Magasin de jouets. scene.html = jour (vidéo), scene.html?night = nuit (miniature)
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const night=location.search==='?night',W=1080,H=1920;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(r.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(night?0x131c2e:0xf1ede4);
+const cam=new THREE.PerspectiveCamera(36,W/H,.1,100);
+if(night){r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;cam.position.set(0,5.3,17);cam.lookAt(0,4.55,0)}
+else{cam.position.set(0,6,22.5);cam.lookAt(0,4.35,0)}
+const mats={},M=c=>mats[c]??=new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function add(g,c,x,y,z,p=S){const m=new THREE.Mesh(g,M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
+const box=(w,h,d,c,x,y,z,rad=.08,p=S)=>add(new RoundedBoxGeometry(w,h,d,3,Math.min(rad,w/2.1,h/2.1,d/2.1)),c,x,y,z,p);
+const cyl=(a,b,h,c,x,y,z,p=S)=>add(new THREE.CylinderGeometry(a,b,h,32),c,x,y,z,p);
+const ball=(rad,c,x,y,z,p=S,sx=1,sy=1,sz=1)=>{const m=add(new THREE.SphereGeometry(rad,32,24),c,x,y,z,p);m.scale.set(sx,sy,sz);return m};
+// room shell
+if(night){
+  box(14,.4,9,0x8a4a26,0,-.2,1.5);for(let i=-3;i<=3;i++)box(.025,.01,9,0x4a2412,i*1.05,.005,1.5,0);
+  box(16,16,.3,0x344f7e,0,8,-3.15);
+}else{
+  box(7.6,.4,6,0xc99a6b,0,-.2,0);for(let i=-3;i<=3;i++)box(.025,.01,6,0xa87c52,i*1.05,.005,0,0);
+  box(7.6,9,.3,0x9cc3cf,0,4.5,-3.15);
+  box(.3,9,6.3,0x86b0bd,-3.95,4.5,-.15);box(.3,9,6.3,0x86b0bd,3.95,4.5,-.15);
+}
+// shelf unit: 3 shelves of 4 toys
+const ROW=[5.15,3.0,.85],COL=[-2.4,-.8,.8,2.4],Z=-1.95;
+box(6.9,7.1,.12,0xf3dcb8,0,3.65,-2.9);
+for(const x of[-3.4,3.4])box(.2,7.2,1.7,0x8a5a38,x,3.6,-2.15);
+for(const y of[7.2,...ROW,.1])box(6.9,.18,1.75,0x8a5a38,0,y-.09+(y===.1?.05:0),-2.15);
+box(6.6,.62,.1,0xa56c44,0,.42,-1.35);
+for(const x of[-1.7,1.7])box(.5,.09,.1,0x4a3428,x,.45,-1.28);
+// pennants
+const flags=[0xe4572e,0xf3a712,0x3bb273,0x2e86ab,0x6a4c93];
+if(!night)for(let i=0;i<9;i++){const m=add(new THREE.ConeGeometry(.3,.5,3),flags[i%5],-3.2+i*.8,8.1-.35*Math.sin(Math.PI*i/8),-2.85);m.rotation.x=Math.PI;m.scale.z=.12}
+// floor: rug, blocks, small train
+cyl(1.75,1.75,.05,0xe8a0a0,.3,.03,1.2);cyl(1.25,1.25,.06,0xf6d5c4,.3,.035,1.2);
+box(.55,.55,.55,0x3bb273,-2.75,.3,1.2);box(.55,.55,.55,0xe4572e,-2.12,.3,1.35);box(.45,.45,.45,0xf3a712,-2.45,.82,1.25).rotation.y=.4;
+[[0xe63946,1.2],[0x2e86ab,2.1],[0xf3a712,2.95]].forEach(([c,x],i)=>{box(.75,.42,.5,c,x-.9,.42,1.4);if(!i){box(.35,.4,.5,c,x-.72,.78,1.4);cyl(.09,.09,.3,0x333333,x-1.12,.75,1.4)}
+  for(const dx of[-.22,.22])cyl(.14,.14,.08,0x333333,x-.9+dx,.16,1.68).rotation.x=Math.PI/2;if(i)box(.2,.07,.1,0x333333,x-1.37,.3,1.4)});
+// ---- toys, all facing the camera, feet at y=0 ----
+const eye=(g,x,y,z,s=.085)=>ball(s,0x1c1c22,x,y,z,g,1,1.1,.5);
+function bear(odd){const g=new THREE.Group(),c=0xa8693c,l=0xe9c79a;
+  ball(.46,c,0,.45,0,g,1,.98,.8);ball(.3,l,0,.45,.2,g,1,1,.75);
+  for(const s of[-1,1]){ball(.18,c,s*.42,.55,.12,g,.9,1.3,.9);ball(.2,c,s*.27,.15,.3,g);ball(.11,l,s*.27,.15,.46,g,1,1,.4)}
+  ball(.46,c,0,1.12,.05,g,1.05,.92,.9);ball(.2,l,0,1.02,.42,g,1.1,.8,.6);ball(.075,0x1c1c22,0,1.09,.55,g,1.3,.9,.6);
+  for(const s of[-1,1]){eye(g,s*.19,1.22,.43);
+    if(odd){const e=ball(.15,c,s*.2,1.62,0,g,.85,2.1,.5);e.rotation.z=-s*.14;const f=ball(.09,l,s*.205,1.62,.07,g,.8,2.3,.3);f.rotation.z=-s*.14}
+    else{ball(.17,c,s*.36,1.47,0,g,1,1,.6);ball(.1,l,s*.36,1.47,.09,g,1,1,.35)}}
+  return g}
+function robot(odd,i){const g=new THREE.Group(),c=[0x4f8fd0,0xe4572e,0x3bb273][i%3],m=0xd7dde3;
+  for(const s of[-1,1]){box(.24,.3,.34,0x555c66,s*.21,.15,.04,.05,g);box(.15,.5,.2,m,s*.52,.62,.02,.07,g)}
+  box(.86,.62,.55,c,0,.6,0,.1,g);box(.46,.28,.06,m,0,.6,.27,.04,g);
+  for(const s of[-1,0,1])ball(.05,[0xf3a712,0xe63946,0x2e86ab][s+1],s*.13,.6,.31,g,1,1,.5);
+  box(.9,.62,.55,m,0,1.25,0,.12,g);cyl(.03,.03,.2,0x555c66,0,1.64,0,g);ball(.08,0xe63946,0,1.76,0,g);
+  if(odd){ball(.2,0xffffff,0,1.31,.27,g,1,1,.35);ball(.1,0x1c1c22,0,1.31,.34,g,1,1,.35)}
+  else for(const s of[-1,1]){ball(.14,0xffffff,s*.21,1.31,.27,g,1,1,.4);ball(.07,0x1c1c22,s*.21,1.31,.325,g,1,1,.4)}
+  box(.42,.07,.04,0x333333,0,1.05,.28,.02,g);return g}
+function duck(odd){const g=new THREE.Group(),c=0xffcf2e;
+  ball(.55,c,0,.45,0,g,1.05,.8,.95);for(const s of[-1,1])ball(.26,0xf2b51c,s*.5,.5,.05,g,.5,.85,1.1);
+  ball(.44,c,0,1.12,.08,g);const t=ball(.1,c,0,1.6,.05,g,.6,1.4,.6);t.rotation.z=.4;
+  ball(.2,0xf27a24,0,1.0,.5,g,1.25,.5,.9);
+  for(const s of[-1,1]){
+    if(odd){const e=add(new THREE.TorusGeometry(.1,.028,10,24,Math.PI),0x1c1c22,s*.19,1.27,.47,g);e.rotation.z=Math.PI}
+    else{ball(.13,0xffffff,s*.19,1.24,.41,g,1,1.1,.5);ball(.072,0x1c1c22,s*.18,1.24,.475,g,1,1.1,.4)}}
+  return g}
+function penguin(){const g=new THREE.Group(),c=0x2b3550;
+  ball(.5,c,0,.78,0,g,.95,1.5,.8);ball(.4,0xffffff,0,.62,.14,g,.9,1.35,.75);
+  for(const s of[-1,1]){const w=ball(.2,c,s*.53,.78,.02,g,.5,1.7,.8);w.rotation.z=s*.35;ball(.17,0xf27a24,s*.2,.05,.25,g,1,.4,1.3);
+    ball(.12,0xffffff,s*.16,1.2,.34,g,1,1.1,.5);ball(.065,0x1c1c22,s*.15,1.2,.395,g,1,1.1,.5)}
+  const b=add(new THREE.ConeGeometry(.1,.24,20),0xf27a24,0,1.05,.46,g);b.rotation.x=Math.PI/2;
+  box(.62,.13,.5,0xe63946,0,.92,.16,.06,g);return g}
+const ODD={1:[1,2],2:[0,3],3:[2,1],4:[1,0]},make={1:bear,2:robot,3:duck,4:penguin},sets={};
+for(const L of[0,1,2,3,4]){const G=new THREE.Group();S.add(G);sets[L]=[];
+  for(let i=0;i<3;i++)for(let j=0;j<4;j++){const odd=L>0&&ODD[L][0]===i&&ODD[L][1]===j;
+    const t=L?make[L](odd&&L<4,i+j):make[1+(i+j)%4](false,i+j);
+    t.position.set(COL[j],ROW[i],Z);t.userData={i,j,odd};G.add(t);sets[L].push(t)}
+  sets[L].group=G}
+// lights
+if(night){
+  S.add(new THREE.HemisphereLight(0x9db4e6,0x5a3a28,1.5));
+  const pl=(c,i,x,y,z)=>{const l=new THREE.PointLight(c,i,0,2);l.position.set(x,y,z);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.003;l.shadow.radius=5;S.add(l)};
+  pl(0xff9a3c,60,2.6,6.6,2.2);pl(0xffb86b,26,-1.5,4,4);
+  for(let i=0;i<16;i++){const b=ball(.1,0xffd98a,-3.75+i*.5,7.75-.22*Math.sin(Math.PI*(i%5)/5),-1.2);b.material.emissive.set(0xffb060);b.material.emissiveIntensity=1.1;b.castShadow=false}
+}else{
+  S.add(new THREE.HemisphereLight(0xffffff,0xb8a48c,1.55));
+}
+const d=new THREE.DirectionalLight(night?0x8aa8e8:0xfff1dc,night?.7:2);d.position.set(-3,8,14);d.castShadow=true;
+d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-9,right:9,top:11,bottom:-9,near:1,far:35});d.shadow.bias=-.0004;d.shadow.normalBias=.02;d.shadow.radius=3;S.add(d);
+// level: 0..4 | pop: 0..1 rows appear | hop: 0..1 loop, odd toy jumps (all of them at level 0) | dance: 0..1 loop
+const back=x=>x<=0?.001:x>=1?1:1+2.7*(x-1)**3+1.7*(x-1)**2;
+window.draw=(o={})=>{
+  for(const L in sets){sets[L].group.visible=+L===o.level;if(+L!==o.level)continue;
+    for(const t of sets[L]){const{i,j,odd}=t.userData;
+      t.scale.setScalar(back(((o.pop??1)*1.9-i*.3-j*.12)/.6));
+      let y=0,rz=0;
+      if(o.hop!=null&&(odd||!L)){const p=(o.hop+(L?0:(i+j)%2*.5))%1;y=.2*Math.abs(Math.sin(2*Math.PI*p));rz=.12*Math.sin(2*Math.PI*p)}
+      if(o.dance!=null){const a=Math.sin(2*Math.PI*o.dance);rz=(odd?1:-1)*.27*a;y=.1*Math.abs(a)}
+      t.position.y=ROW[i]+y;t.rotation.z=rz}}
+  r.render(S,cam);return r.domElement.toDataURL('image/jpeg',.93)};
+const project=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H]};
+window.info=()=>({odd:Object.fromEntries(Object.entries(ODD).map(([l,[i,j]])=>[l,project(COL[j],ROW[i]+.9,Z)])),
+  row:Object.fromEntries(Object.entries(ODD).map(([l,[i]])=>[l,[...project(-3.3,ROW[i]+1.95,-1.3),...project(3.3,ROW[i]-.05,-1.3)]]))});
+window.ready=true;
+</script>

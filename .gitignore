@@ -1,1 +1,7 @@
 __pycache__/
+node_modules/
+dossier-3/sources/shots/
+dossier-3/sources/package-lock.json
+dossier-3/sources/*.wav
+dossier-3/sources/image.mp4
+dossier-3/sources/sheet.jpg
