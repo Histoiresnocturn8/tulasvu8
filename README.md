@@ -33,3 +33,5 @@ npm install && node shots.js
 python3 montage.py            # --preview pour une planche de contrôle
 mv video.mp4 ../dossier-3.mp4 && python3 miniature.py
 ```
+
+Version difficile : `dossier-3-difficile.mp4`, `miniature-difficile.jpg` et `sources-difficile/` (mêmes commandes). 20 jouets par niveau : un ourson à qui il manque une oreille, un robot sans antenne, un canard qui regarde ailleurs, un pingouin en retard sur la danse. Pas d'indice aux niveaux 3 et 4.
