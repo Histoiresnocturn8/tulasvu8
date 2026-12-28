@@ -19,3 +19,7 @@ mkdir r out && python go.py a        # rendu des images, environ 45 min sur 4 co
 python son.py && python film.py v 0 2256 video.mp4
 ffmpeg -i video.mp4 -i mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart dossier-2.mp4
 ```
+
+## dossier-5 et dossier-6
+Dossier 5, la fête foraine : un jeu différent par niveau (gobelets, ombres, ballons à compter, passager remplacé). Dossier 6, la pâtisserie : « Trouve le coupable ».
+Il faut Node, Chromium, Python (numpy, pillow) et ffmpeg. Dans `sources/` : `npm install`, `node shots.js` (images), `python3 miniature.py`, `python3 montage.py` (écrit `video.mp4`).

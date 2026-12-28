@@ -73,7 +73,7 @@ def ans1(im, t, img):
     tags(im, 1); x, y = pt(P['smear']); lens(im, img, (x, y-20), (x, y-330), grow(t), 72, 180); ring(im, *pt(P['heads']['1'][1]), 118, 12); tags(im, 1)
 def ans2(im, t, img):
     tags(im, 2); x, y = pt(P['feet'][2]); a, b = pt(P['print'])
-    lens(im, img, (x, y), (775, 1405), grow(t), 85, 145); lens(im, img, (a, b), (300, 1405), grow(t), 85, 145); ring(im, x, y-155, 100, 12)
+    lens(im, img, (x, y), (775, 1405), grow(t), 85, 145); lens(im, img, (a, b), (300, 1405), grow(t), 85, 145); ring(im, x, y-155, 100, 12); tags(im, 2)
 SAY = ["J'ai arrosé la plante.", 'Je buvais mon thé.', 'Je regardais la pluie.']
 def bubbles(im, n=3):
     d = ImageDraw.Draw(im); f = F(37)
@@ -147,7 +147,7 @@ sfx.append(('whoosh', clock)); s4 = clock
 add(8, lambda t: frame(loop('a4', s4 + t), 4, caption('n4', t - .1), over=lambda im: tags(im, 4), prev='s3_000', slide=t/.5), 'n4')
 sfx.append(('off', clock)); D = P['dark']
 for a in P['blinks']: sfx.append(('blink', clock + a))
-add(D, lambda t: frame(f'n4_{min(N(t), D*FPS-1):03d}', 4, 'Quelle place reste noire ?'))
+add(D, lambda t: frame(f'n4_{min(N(t), D*FPS-1):03d}', 4, 'Quelle place reste noire ?', over=lambda im: tags(im, 4)))
 sfx.append(('off', clock)); search(4, 5, 'b4', 'Qui a bougé ?', lambda im: tags(im, 4))
 solve(4, 'r4', 'LE PANDA !', ans4, 4.4)
 s5 = clock
