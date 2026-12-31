@@ -21,5 +21,5 @@ ffmpeg -i video.mp4 -i mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags 
 ```
 
 ## dossier-8
-La papeterie, « Dans ta tête » (74,5 s) : papier plié et coupé (C), cube à replier (A), objet tourné (D), dé qui roule (B).
+La papeterie, « Dans ta tête » (74,5 s, publié sous le numéro « DOSSIER 7 ») : papier plié et coupé (C), cube à replier (A), objet tourné (D), dé qui roule (B).
 Refaire : `cd dossier-8/sources && npm i && node shots.js` (1 min), `python3 montage.py` (1 min), `python3 miniature.py`. Au rendu, la console vérifie que chaque niveau n'a qu'une bonne réponse.

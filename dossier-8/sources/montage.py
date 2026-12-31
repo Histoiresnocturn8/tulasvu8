@@ -74,7 +74,7 @@ def frame(img, level, cap, count=None, total=8, over=None, big=None, prev=None, 
         im.paste(new, (o, 0)); im.paste(shot(prev), (o - W, 0))
     im = Image.composite(im, Image.new('RGB', (W, H), CREAM), WMASK)
     d = ImageDraw.Draw(im)
-    center(d, 150, "DOSSIER 008 · LA PAPETERIE", F(42), INK)
+    center(d, 150, "DOSSIER 007 · LA PAPETERIE", F(42), INK)
     if level: center(d, 248, f'NIVEAU {level}/4', F(58), INK, box=YEL)
     if count is not None:
         left = str(int(np.ceil(count)))
