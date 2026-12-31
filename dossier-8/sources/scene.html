@@ -1,0 +1,132 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Papeterie, « Dans ta tête » : 1 papier plié et coupé, 2 cube à replier, 3 objet tourné, 4 dé qui roule.
+// draw({level,a,t}) : level 1 : a = secondes de pliage, t = secondes de dépliage ; niveaux 2 à 4 : t = secondes depuis le début de la réponse.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const mini=location.search==='?night',W=1080,H=1920,PI=Math.PI;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(39.7,W/H,.1,100);
+const mats={},M=(c,side=0)=>mats[c+'/'+side]??=new THREE.MeshStandardMaterial({color:c,roughness:.85,side}),flat=c=>mats['f'+c]??=new THREE.MeshBasicMaterial({color:c});
+const add=(g,c,x,y,z,p)=>{const m=new THREE.Mesh(g,typeof c==='number'?M(c):c);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+const box=(w,h,d,c,x,y,z,p,rad=.04)=>add(new RoundedBoxGeometry(w,h,d,3,Math.min(rad,w/2.1,h/2.1,d/2.1)),c,x,y,z,p);
+const cyl=(a,b,h,c,x,y,z,p,n=36)=>add(new THREE.CylinderGeometry(a,b,h,n),c,x,y,z,p);
+const grp=(x,y,z,p)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+const RED=0xe2463f,YEL=0xf6b93b,BLUE=0x2f78b0,GREEN=0x3fa66b,ORG=0xf08a24,PUR=0x8a55b5,CR=0xfdf3dc,WOOD=0x9a6238,DW=0x6b4026,TEAL=mini?0x1f3a86:0x8fb3ad,MAT=0x2f6b5f,INK=0x22242c;
+const sm=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
+const V={};for(const l of[0,1,2,3,4,5])V[l]=grp(0,0,0,S);
+const XO=[-3,-1,1,3],YO=-3,YC=1.1;
+function room(p){box(18,16,.2,TEAL,0,2,-1.9,p);box(8.3,8.75,.3,DW,0,-.05,-1.25,p,.1);box(8,8.45,.3,MAT,0,-.05,-1.16,p,.1);
+ for(let i=-7;i<=7;i++){const m=box(i%2?.018:.035,8.3,.01,0x5b9486,i*.5,-.05,-1.005,p,.004);m.castShadow=false}
+ for(let i=-8;i<=8;i++){const m=box(7.9,i%2?.018:.035,.01,0x5b9486,0,-.05+i*.5,-1.005,p,.004);m.castShadow=false}
+ box(18,.5,4,WOOD,0,-4.85,0,p,.06);box(18,2,.3,DW,0,-6.1,1.8,p)}
+const cards=p=>XO.map(x=>{box(1.86,1.86,.08,CR,x,YO,-.92,p,.03);return grp(x,YO,-.4,p)});
+
+// ---- 1 : papier ----
+const Q=2.3,PAP=0xffc93c,BACK=0xfff0c4;
+function quad(cut){const s=new THREE.Shape(),n=cut?.n,a=.3,d=.42,k=cut?.k??.95;  // coin extérieur en bas à gauche, centre de la feuille en haut à droite (0,0)
+ const P=[[0,0]];if(n==='b')P.push([k-a,0],[k,d],[k+a,0]);P.push([Q,0]);if(n==='r')P.push([Q,k-a],[Q-d,k],[Q,k+a]);P.push([Q,Q]);if(n==='t')P.push([k+a,Q],[k,Q-d],[k-a,Q]);P.push([0,Q]);if(n==='l')P.push([0,k+a],[d,k],[0,k-a]);
+ P.forEach(([x,y],i)=>i?s.lineTo(x-Q,y-Q):s.moveTo(x-Q,y-Q));
+ if(cut){const h=new THREE.Path();h.absarc(cut.c[0]-Q,cut.c[1]-Q,.24,0,2*PI,true);s.holes.push(h)}
+ const g=new THREE.ShapeGeometry(s,24);return g}
+const leaf=(geo,sx,sy,z,p)=>{const g=grp(0,0,z,p);g.scale.set(sx,sy,1);g.f=add(geo,M(PAP,0),0,0,.004,g);g.b=add(geo,M(BACK,1),0,0,-.004,g);g.set=q=>{g.f.geometry=g.b.geometry=q};return g};
+function paper(p,cut){const o={g:grp(0,0,0,p),L:[]},q=quad(cut),half=(par,sx)=>{o.L.push(leaf(q,sx,1,0,par));const h=grp(0,0,.03,par);o.L.push(leaf(q,sx,-1,-.03,h));return h};
+ const l=half(o.g,1),R=grp(0,0,.09,o.g),rr=grp(0,0,-.09,R),t=half(rr,-1);o.fold=(a,b)=>{l.rotation.x=t.rotation.x=a*PI;R.rotation.y=-b*PI};return o}
+const CUT={c:[.68,.72],n:'r',k:1.2},OPT1=[{c:[Q-.68,.72],n:'r',k:1.2},{c:[.68,.72],n:'t',k:1.2},CUT,{c:[.68,.72],n:'l',k:1.2}];
+const A1={f1:[1.3,2],f2:[2.15,2.85],cut:3.2,opt:4,end:4.7};
+{const p=V[1];room(p);V[1].c=XO.map(x=>{const g=grp(x,YO,-.5,p);box(1.86,1.86,.06,0x24564c,0,0,-.4,g,.03);const q=paper(g,OPT1[XO.indexOf(x)]);q.g.scale.setScalar(.36);return g});
+ V[1].p=paper(p,null);V[1].p.g.position.set(0,YC,-.5);V[1].q=[quad(null),quad(CUT)];
+ for(const[w,h,x,y]of[[2*Q+.12,.05,0,Q+.04],[2*Q+.12,.05,0,-Q-.04],[.05,2*Q+.12,Q+.04,0],[.05,2*Q+.12,-Q-.04,0]])add(new THREE.BoxGeometry(w,h,.01),flat(0xd8ece4),x,YC+y,-.99,p).castShadow=false;
+ const tri=new THREE.Shape([[0,-.3],[-.42,0],[0,.3]].map(a=>new THREE.Vector2(...a)));
+ V[1].bits=[[new THREE.CircleGeometry(.24,30),CUT.c[0]-Q,CUT.c[1]-Q],[new THREE.ShapeGeometry(tri),0,CUT.k-Q]].map(([g,x,y])=>{const m=add(g,M(PAP,2),x,YC+y,-.3,p);m.o=[x,YC+y];return m})}
+function run1(a,t){const P=V[1].p,done=a>=A1.cut;P.L.forEach(l=>l.set(V[1].q[+done]));P.fold(sm(...A1.f1,a)*(1-sm(1.1,2.1,t)),sm(...A1.f2,a)*(1-sm(.1,1.1,t)));
+ V[1].bits.forEach((m,i)=>{const u=a-A1.cut;m.visible=u>=0&&u<1;m.position.set(m.o[0]+(i?1:-.8)*u,m.o[1]+1.5*u-7*u*u,-.2+u);m.rotation.z=5*u*(i?-1:1)});
+ V[1].c.forEach((g,i)=>g.scale.setScalar(Math.max(.001,sm(A1.opt-.35+.08*i,A1.opt+.05+.08*i,a))))}
+
+// ---- symboles ----
+const shp=(f,n=60)=>new THREE.Shape(Array.from({length:n},(_,i)=>new THREE.Vector2(...f(i/n*2*PI,i))));
+const star=(R,k=.45)=>shp((_,i)=>{const w=PI/2+i*PI/5,q=i%2?R*k:R;return[q*Math.cos(w),q*Math.sin(w)]},10);
+const heart=shp(a=>[.027*16*Math.sin(a)**3,.027*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))+.03]);
+const moon=(()=>{const s=new THREE.Shape();s.absarc(0,0,.42,.9,2*PI-.9,false);s.absarc(.2,0,.335,2*PI-1.37,1.37,true);return s})();
+const ring=(()=>{const s=new THREE.Shape();s.absarc(0,0,.4,0,2*PI);const h=new THREE.Path();h.absarc(0,0,.2,0,2*PI,true);s.holes.push(h);return s})();
+const tri=new THREE.Shape([[-.42,-.32],[.42,-.32],[0,.42]].map(a=>new THREE.Vector2(...a)));
+const cross=new THREE.Shape([[-.14,.42],[.14,.42],[.14,.14],[.42,.14],[.42,-.14],[.14,-.14],[.14,-.42],[-.14,-.42],[-.14,-.14],[-.42,-.14],[-.42,.14],[-.14,.14]].map(a=>new THREE.Vector2(...a)));
+const SYM=[[RED,star(.48)],[BLUE,moon],[GREEN,tri],[YEL,heart],[PUR,ring],[ORG,cross]];
+
+// ---- 2 : patron en escalier ----
+const C2=1.4,CELL=[[0,2],[1,2],[1,1],[2,1],[2,0],[3,0]];
+const rs=(()=>{const h=C2/2,q=.05,s=new THREE.Shape();s.moveTo(-h+q,-h);s.lineTo(h-q,-h);s.quadraticCurveTo(h,-h,h,-h+q);s.lineTo(h,h-q);s.quadraticCurveTo(h,h,h-q,h);s.lineTo(-h+q,h);s.quadraticCurveTo(-h,h,-h,h-q);s.lineTo(-h,-h+q);s.quadraticCurveTo(-h,-h,-h+q,-h);return new THREE.ShapeGeometry(s)})();
+function net(p,perm=[0,1,2,3,4,5]){const piv=new THREE.Group(),off=grp(0,0,0,piv),F=[];p.add(piv);let par=off;const H=[];
+ CELL.forEach((c,i)=>{let g;if(!i)g=grp(0,0,0,par);else{const dx=c[0]-CELL[i-1][0],dy=c[1]-CELL[i-1][1],h=grp(dx*C2/2,dy*C2/2,0,par);g=grp(dx*C2/2,dy*C2/2,0,h);H.push(a=>dx?h.rotation.y=a:h.rotation.x=dy<0?a:-a)}
+  const[col,s]=SYM[perm[i]];add(rs,M(col,0),0,0,0,g);add(rs,M(CR,1),0,0,-.012,g);const m=add(new THREE.ShapeGeometry(s,30),M(0xffffff),0,0,.012,g);m.castShadow=false;F.push(g);par=g});
+ return{piv,off,F,set(k){H.forEach(h=>h(k*PI/2));const u=k;off.position.set(-1.5*C2*(1-u),1*C2*(1-u),C2/2*u)}}}
+const ROT=(()=>{const L=[],e=new THREE.Euler();for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++){const q=new THREE.Quaternion().setFromEuler(e.set(i*PI/2,j*PI/2,k*PI/2));if(!L.some(x=>Math.abs(x.dot(q))>.99))L.push(q)}return L})();
+const TILT=new THREE.Quaternion().setFromEuler(new THREE.Euler(.55,-.72,0)),tq=q=>TILT.clone().multiply(q);
+const NORM=(()=>{const g=new THREE.Group(),n=net(g);n.set(1);g.updateMatrixWorld(true);return n.F.map(f=>{const v=new THREE.Vector3(0,0,1).transformDirection(f.matrixWorld);return v.round()})})();
+const see=q=>['x','y','z'].map((_,a)=>NORM.findIndex(n=>n.clone().applyQuaternion(q).getComponent(a)>.9)); // faces vues : droite, dessus, devant
+const key=t=>{const i=t.indexOf(Math.min(...t));return[...t.slice(i),...t.slice(0,i)].join('')},VALID=new Set(ROT.map(q=>key(see(q))));
+const opp=i=>NORM.findIndex(n=>n.dot(NORM[i])<-.9);
+const V2={};
+{const p=V[2];room(p);V2.n=net(p);V2.n.piv.position.set(0,YC+.05,-.5);const g=cards(p),find=s=>ROT.find(q=>key(see(q))===key(s)&&see(q)[1]===s[1]);
+ const corners=[...VALID].map(k=>[...k].map(Number));
+ const pick=(...n)=>corners.find(c=>n.every(x=>c.includes(x)));
+ const good=pick(0,5)||pick(0,3),rest=corners.filter(c=>key(c)!==key(good));
+ const sw=(c,i,j)=>{const m=[0,1,2,3,4,5];[m[c[i]],m[c[j]]]=[m[c[j]],m[c[i]]];return m};
+ const c1=rest.find(c=>c.includes(5)&&c.includes(2))||rest[0],c2=rest.find(c=>key(c)!==key(c1)&&c.includes(1))||rest[1],c3=rest.find(c=>key(c)!==key(c1)&&key(c)!==key(c2)&&c.includes(4));
+ const m2=[0,1,2,3,4,5],o=opp(c2[0]);[m2[c2[1]],m2[o]]=[m2[o],m2[c2[1]]];
+ const O=[[good,m2.map((_,i)=>i)],[c1,sw(c1,0,2)],[c2,m2],[c3,sw(c3,1,2)]];
+ O.forEach(([c,m],i)=>{const q=find(c),n=net(g[i],m);n.set(1);n.piv.scale.setScalar(.72);n.piv.quaternion.copy(tq(q));const s=see(q).map(x=>m[x]);console.log('cube','ABCD'[i],s.join(),VALID.has(key(s))?'possible':'impossible');if(!i)V2.q=tq(q)})}
+function run2(t){const k=sm(.1,1.9,t);V2.n.set(k);const u=sm(.9,2.7,t);V2.n.piv.quaternion.identity().slerp(V2.q,u);V2.n.piv.scale.setScalar(1+.35*u);V2.n.piv.position.z=-.5+1.2*Math.max(k,0)}
+
+// ---- 3 : objet tourné ----
+const B3=[[0,0,0],[1,0,0],[2,0,0],[2,1,0],[2,2,0],[2,2,1],[2,2,2],[1,2,2],[2,0,1]],mir=b=>b.map(([x,y,z])=>[-x,y,z]);
+const VAR=[mir(B3),B3.map((c,i)=>i===7?[3,2,2]:c),B3.map((c,i)=>i===8?[2,1,-1]:c),B3];
+const cent=b=>{const m=[0,1,2].map(a=>(Math.min(...b.map(c=>c[a]))+Math.max(...b.map(c=>c[a])))/2);return b.map(c=>new THREE.Vector3(...c.map((v,a)=>v-m[a])))};
+const norm3=(b,q)=>{const P=b.map(c=>new THREE.Vector3(...c).applyQuaternion(q).round().toArray()),m=[0,1,2].map(a=>Math.min(...P.map(c=>c[a])));return P.map(c=>c.map((v,a)=>v-m[a]).join()).sort().join('|')};
+const same=(a,b)=>{const k=norm3(b,ROT[0]);return ROT.some(q=>norm3(a,q)===k)};
+console.log('objets identiques au modele',VAR.map(v=>same(v,B3)).join());
+const vis=(b,q)=>{const P=cent(b).map(v=>v.applyQuaternion(q)),d=new THREE.Vector3(0,0,1).applyQuaternion(TILT.clone().invert());let min=1;for(const c of P){let ok=0,n=0;for(const a of[0,1,2])for(const u of[-.3,.3])for(const w of[-.3,.3]){const s=c.clone();s.setComponent(a,s.getComponent(a)+.51);s.setComponent((a+1)%3,s.getComponent((a+1)%3)+u);s.setComponent((a+2)%3,s.getComponent((a+2)%3)+w);n++;let h=0;for(let l=0;l<6&&!h;l+=.08){const x=s.clone().addScaledVector(d,l);h=P.some(e=>e!==c&&Math.abs(x.x-e.x)<.5&&Math.abs(x.y-e.y)<.5&&Math.abs(x.z-e.z)<.5)}ok+=!h}min=Math.min(min,ok/n)}return min};
+const rank=b=>ROT.map(q=>[vis(b,q),q]).sort((a,b)=>b[0]-a[0]);
+const poly=(p,b,s,c)=>{const g=grp(0,0,0,p);for(const v of cent(b)){const m=box(.97,.97,.97,c,v.x,v.y,v.z,g,.07)}g.scale.setScalar(s);return g};
+const V3={};
+{const p=V[3];room(p);const g=cards(p),R0=rank(B3),q0=R0[0][1];V3.m=poly(p,B3,1.02,ORG);V3.m.position.set(0,YC+.1,1);V3.q0=tq(q0);
+ const used=[q0];VAR.forEach((b,i)=>{const R=rank(b),c=R.filter(([v,q])=>v>=R[0][0]-.18&&q.angleTo(q0)>1.7&&!used.includes(q)),q=(c[0]||R[1])[1];console.log('visibilite','ABCD'[i],(c[0]||R[1])[0].toFixed(2));used.push(q);const m=poly(g[i],b,.365,ORG);m.quaternion.copy(tq(q));if(i===3)V3.q1=tq(q)})}
+function run3(t){V3.m.quaternion.copy(V3.q0).slerp(V3.q1,sm(.1,2.3,t))}
+
+// ---- 4 : dé ----
+const DS=1.1,PIP={1:[[0,0]],2:[[-1,1],[1,-1]],3:[[-1,1],[0,0],[1,-1]],4:[[-1,-1],[-1,1],[1,-1],[1,1]],5:[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]};
+const DIR=[[[1,0,0],1],[[-1,0,0],6],[[0,1,0],2],[[0,-1,0],5],[[0,0,1],3],[[0,0,-1],4]];
+function die(p,s,c=0xffffff){const g=grp(0,0,0,p);box(s,s,s,c,0,0,0,g,s*.13);for(const[n,v]of DIR){const f=grp(...n.map(x=>x*s*.502),g);f.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...n));for(const[a,b]of PIP[v]){const m=add(new THREE.CircleGeometry(s*(v===1?.13:.095),24),v===1?RED:INK,a*s*.25,b*s*.25,0,f);m.castShadow=false}}return g}
+const PATH='RRURURU',ST={R:[1,0],L:[-1,0],U:[0,-1],D:[0,1]},V4={},TR=.4;
+{const p=V[4];room(p);const b=V4.b=grp(-.12,YC+.05,1.25,p);b.rotation.set(.9,-.2,0,'XYZ');b.scale.setScalar(1.06);const G=(c,k)=>[(c-2)*DS,(k-1.5)*DS];V4.G=G;
+ box(5*DS+.35,.2,4*DS+.35,DW,0,-.13,0,b,.06).castShadow=false;const on=new Set(['0,3']);let c=[0,3];V4.cells=[c];for(const s of PATH){c=[c[0]+ST[s][0],c[1]+ST[s][1]];V4.cells.push(c);on.add(c.join())}
+ for(let i=0;i<5;i++)for(let k=0;k<4;k++){const[x,z]=G(i,k),e=c[0]===i&&c[1]===k;box(DS*.95,.1,DS*.95,e?YEL:on.has(i+','+k)?0xf3a889:0xeadfca,x,0,z,b,.03);if(e){const m=add(new THREE.ShapeGeometry(star(.44)),flat(0xffffff),x,.06,z,b);m.rotation.x=-PI/2;m.castShadow=false}}
+ const ch=new THREE.Shape([[-.2,.26],[-.02,.26],[.22,0],[-.02,-.26],[-.2,-.26],[.02,0]].map(a=>new THREE.Vector2(...a)));
+ [...PATH].forEach((s,i)=>{if(!i)return;const[x,z]=G(...V4.cells[i]),m=add(new THREE.ShapeGeometry(ch),flat(0xffffff),x,.06,z,b);m.rotation.set(-PI/2,0,s==='U'?PI/2:s==='D'?-PI/2:s==='L'?PI:0);m.castShadow=false});
+ b.traverse(m=>m.castShadow=false);b.children[0].castShadow=true;V4.d=die(b,DS);const g=[2,6,3,5].map((v,i)=>{const h=grp(XO[i],YO,-.75,p);box(1.5,1.5,.36,0xffffff,0,0,0,h,.16).receiveShadow=false;for(const[a,b]of PIP[v])add(new THREE.CircleGeometry(.15,24),INK,a*.4,b*.4,.19,h).castShadow=false});
+ }
+function pose4(t){const q=new THREE.Quaternion(),u=Math.min(PATH.length,Math.max(0,t/TR)),n=Math.min(PATH.length-1,Math.floor(u));let pos;
+ for(let i=0;i<=n;i++){const f=i<n?1:sm(0,.92,u-n),[dx,dz]=ST[PATH[i]],ax=new THREE.Vector3(dz,0,-dx),w=new THREE.Quaternion().setFromAxisAngle(ax,f*PI/2);q.premultiply(w);const[x,z]=V4.G(...V4.cells[i]),pv=new THREE.Vector3(x+dx*DS/2,.05,z+dz*DS/2);pos=new THREE.Vector3(-dx*DS/2,DS/2,-dz*DS/2).applyQuaternion(w).add(pv)}return[pos,q]}
+function run4(t){const[p,q]=pose4(t);V4.d.position.copy(p);V4.d.quaternion.copy(q)}
+{const q=pose4(99)[1];console.log('de final',DIR.find(([n])=>new THREE.Vector3(...n).applyQuaternion(q).y>.9)[1])}
+
+// ---- accroche : un autre cube s'ouvre et se referme ----
+{const p=V[5];room(p);V[5].n=net(p,[4,3,5,0,2,1])}
+function run5(t){const n=V[5].n,k=1-sm(.5,1.5,t)+sm(2.6,3.7,t);n.set(k);n.piv.position.set(0,-.2,.3+.8*k);n.piv.scale.setScalar(1.15+.45*k);n.piv.quaternion.identity().slerp(TILT,k);n.piv.rotateY(k*(1.1*t-4.2)*(t<2?1:.6))}
+
+// ---- miniature ----
+if(mini){const p=V[0];room(p);const n=net(p);n.set(.22);n.piv.position.set(-.85,1.45,.6);n.piv.scale.setScalar(1.12);n.piv.rotation.set(.25,-.35,.1);
+ const d=die(p,2);d.position.set(2.1,2.1,1.5);d.quaternion.copy(TILT);
+ for(const x of[-3,3]){cyl(.02,.02,5,0x222222,x,6.9,.6,p);add(new THREE.ConeGeometry(.6,.5,28),RED,x,4.35,.6,p);add(new THREE.SphereGeometry(.22,32,24),flat(0xffe9a8),x,4.07,.6,p);const L=new THREE.PointLight(0xffb866,30,14,1.8);L.position.set(x,3.6,2.8);p.add(L)}}
+S.add(new THREE.HemisphereLight(mini?0x9aa6e8:0xffffff,0xb8a48c,mini?1.3:1.6));
+const d=new THREE.DirectionalLight(0xfff1dc,mini?1:2);d.position.set(-4,9,12);d.castShadow=true;d.shadow.mapSize.set(2048,2048);
+Object.assign(d.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});d.shadow.bias=-.0004;d.shadow.normalBias=.02;d.shadow.radius=3;S.add(d);
+cam.position.set(0,1,22);cam.updateMatrixWorld();S.background=new THREE.Color(0);
+window.draw=o=>{for(const l in V)V[l].visible=+l===o.level;const t=o.t||0;if(o.level===5)run5(t);if(o.level===1)run1(o.a??99,t);if(o.level===2)run2(t);if(o.level===3)run3(t);if(o.level===4)run4(t);
+ r.render(S,cam);return r.domElement.toDataURL('image/jpeg',.93)};
+const pt=(x,y,z)=>{const a=new THREE.Vector3(x,y,z).project(cam);return[(a.x+1)/2*W,(1-a.y)/2*H]};
+window.info=()=>({a1:A1,tr:TR,rolls:PATH.length,opt:XO.map(x=>pt(x,YO,-.5)),tags:XO.map(x=>pt(x,YO-1.12,-.5))});
+window.ready=true;
+</script>
