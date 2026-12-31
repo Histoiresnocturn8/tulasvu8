@@ -7,7 +7,7 @@ def fit(text, width):
     while F(s+2).getlength(text) <= width: s += 2
     return F(s)
 d.rounded_rectangle((286, 353, 793, 487), 67, fill=YEL)
-d.text((540, 420), 'DOSSIER 8', font=F(78), fill=INK, anchor='mm')
+d.text((540, 420), 'DOSSIER 7', font=F(78), fill=INK, anchor='mm')
 for text, y, width, col in [('DANS', 1272, 640, 'white'), ('TA TÊTE', 1474, 770, YEL)]:
     f = fit(text, width)
     d.text((540, y+10), text, font=f, fill=(12, 13, 18), anchor='mm', stroke_width=20, stroke_fill=(12, 13, 18))
