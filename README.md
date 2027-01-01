@@ -27,3 +27,7 @@ Refaire : `cd dossier-8/sources && npm i && node shots.js` (1 min), `python3 mon
 ## dossier-008-le-coffre
 Le coffre, « Craque le coffre » (78,6 s, affiché « DOSSIER 009 » à la demande de Nico) : clé et goupilles (B), balances (8 billes, C), code à trois chiffres (375, D), laser et miroirs qui pivotent (A).
 Refaire : `cd dossier-008-le-coffre/sources && npm i && node shots.js` (1 min), `python3 montage.py` (1 min), `python3 miniature.py`. Au rendu, la console vérifie que le code est unique et où sort le laser.
+
+## dossier-009-le-musee
+Le musée, « Tes yeux te mentent » (77 s, « DOSSIER 009 ») : quatre illusions d'optique prouvées à l'image. Barre derrière la colonne (C), barres à flèches (D), damier et ombre (A), boules rayées (2 couleurs, B).
+Refaire : `cd dossier-009-le-musee/sources && npm i && node shots.js` (1 min), `python3 montage.py` (1 min), `python3 miniature.py`. Au rendu, la console vérifie la barre la plus longue et l'égalité des gris.
