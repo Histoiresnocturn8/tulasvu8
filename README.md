@@ -23,3 +23,7 @@ ffmpeg -i video.mp4 -i mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags 
 ## dossier-8
 La papeterie, « Dans ta tête » (74,5 s, publié sous le numéro « DOSSIER 7 ») : papier plié et coupé (C), cube à replier (A), objet tourné (D), dé qui roule (B).
 Refaire : `cd dossier-8/sources && npm i && node shots.js` (1 min), `python3 montage.py` (1 min), `python3 miniature.py`. Au rendu, la console vérifie que chaque niveau n'a qu'une bonne réponse.
+
+## dossier-008-le-coffre
+Le coffre, « Craque le coffre » (78,6 s, affiché « DOSSIER 008 ») : clé et goupilles (B), balances (8 billes, C), code à trois chiffres (375, D), laser et miroirs qui pivotent (A).
+Refaire : `cd dossier-008-le-coffre/sources && npm i && node shots.js` (1 min), `python3 montage.py` (1 min), `python3 miniature.py`. Au rendu, la console vérifie que le code est unique et où sort le laser.
